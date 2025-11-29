@@ -1,4 +1,5 @@
 import { useAccount } from 'wagmi';
+import { useEffect, useState } from 'react';
 import { Header } from '@/components/Header';
 import { OwnerPanel } from '@/components/OwnerPanel';
 import { AddressManager } from '@/components/AddressManager';
@@ -8,13 +9,42 @@ import { EventLog } from '@/components/EventLog';
 import { ContractInfo } from '@/components/ContractInfo';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Info } from 'lucide-react';
+import { usePrivateListContract } from '@/hooks/usePrivateListContract';
 
 const Index = () => {
   const { address, isConnected } = useAccount();
+  const { getOwner } = usePrivateListContract();
+  const [contractOwner, setContractOwner] = useState<string | null>(null);
+  const [ownerLoading, setOwnerLoading] = useState(true);
 
-  // Mock owner address - TODO: Replace with contract data
-  const contractOwner = '0x742d35Cc6634C0532925a3b844Bc9e7595f035Ce';
-  const isOwner = address?.toLowerCase() === contractOwner.toLowerCase();
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadOwner = async () => {
+      try {
+        setOwnerLoading(true);
+        const ownerAddress = await getOwner();
+        if (!cancelled) {
+          setContractOwner(ownerAddress);
+        }
+      } catch (error) {
+        console.error('Failed to load contract owner:', error);
+      } finally {
+        if (!cancelled) {
+          setOwnerLoading(false);
+        }
+      }
+    };
+
+    loadOwner();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [getOwner]);
+
+  const isOwner =
+    !!contractOwner && !!address && address.toLowerCase() === contractOwner.toLowerCase();
 
   return (
     <div className="min-h-screen">
@@ -32,14 +62,18 @@ const Index = () => {
           </div>
         ) : (
           <div className="space-y-8">
-            {isOwner && (
-              <OwnerPanel currentOwner={contractOwner} isOwner={isOwner} />
+            {contractOwner && (
+              <OwnerPanel
+                currentOwner={contractOwner}
+                isOwner={isOwner}
+                isLoading={ownerLoading}
+              />
             )}
 
             <div className="grid lg:grid-cols-2 gap-8">
               <div className="space-y-8">
-                <AddressManager />
-                <ListOverview />
+                <AddressManager isOwner={isOwner} />
+                <ListOverview isOwner={isOwner} />
               </div>
               <div className="space-y-8">
                 <QueryPanel />

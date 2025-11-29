@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm run build:*)",
+      "Bash(mkdir:*)",
+      "Bash(cat:*)",
+      "Bash(chmod:*)",
+      "Bash(npm run compile:*)",
+      "Bash(npx hardhat compile:*)",
+      "Bash(curl -I https://binaries.soliditylang.org/)",
+      "Bash(npm run deploy:*)",
+      "Bash(npm run dev:*)",
+      "Bash(pkill:*)",
+      "Bash(./verify-setup.sh:*)",
+      "Bash(./check-fhevm-setup.sh:*)",
+      "Bash(npx hardhat run:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
